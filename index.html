@@ -6,9 +6,9 @@
     <meta name="color-scheme" content="dark light" />
     <meta
       name="description"
-      content="Откройте интерактивный пример Axiom. Найдите сбой классификации товаров, проверьте решение по выборке и попробуйте слепую разметку."
+      content="Выпускная квалификационная работа. Разработка системы обнаружения и локализации деградации моделей компьютерного зрения в условиях ограниченной доступности размеченных данных."
     />
-    <title>Axiom · Контроль качества классификации</title>
+    <title>Axiom · Обнаружение и локализация деградации моделей компьютерного зрения</title>
     <style>
       :root {
         color-scheme: dark;
@@ -598,6 +598,7 @@
         max-width: 760px;
         margin: 0 auto;
       }
+      .method p a {color: var(--purple)}
       .method h2 {
         margin: 26px 0 6px;
       }
@@ -772,6 +773,53 @@
           padding-top: 9px;
         }
       }
+      /* Office-31 experiment */
+      #vision-title {
+        font-size: clamp(24px, 3vw, 39px);
+        letter-spacing: -0.04em;
+        line-height: 1.14;
+        text-wrap: balance;
+      }
+      #vision > .subtitle { max-width: 880px; margin-top: 16px }
+      .cv-layout {
+        display: grid;
+        grid-template-columns: minmax(300px, .82fr) minmax(0, 1.7fr);
+        gap: 18px;
+        margin-top: 25px;
+      }
+      .cv-options { display: grid; gap: 17px; align-content: start }
+      .cv-options .scenario { display: flex; margin-top: 6px; background: var(--paper) }
+      .cv-options .scenario button { flex: 1; padding: 9px 3px; font-size: 14px }
+      .cv-options .scenario button:hover { text-decoration: underline; text-underline-offset: 3px }
+      .cv-label { color: var(--muted); font-size: 14px }
+      .cv-label b { font-weight: 550; color: var(--ink); margin-left: 6px }
+      .cv-graph { display: grid; gap: 14px; margin: 21px 0 }
+      .cv-measure { display:flex; flex-wrap:wrap; gap: 6px; justify-content:space-between; align-items:baseline }
+      .cv-measure b { font-weight: 600 }
+      .cv-track { height: 9px; border-radius: 5px; background:var(--line); margin-top: 7px }
+      .cv-track span { display: block; height:100%; background: var(--muted); border-radius:inherit }
+      #cv-risk .cv-track span { background: var(--accent) }
+      #cv-risk b { color: var(--purple) }
+      .cv-help { color: var(--muted); font-size: 14px; line-height: 1.52 }
+      .cv-explain { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 22px }
+      .cv-explain summary { font-weight: 560; cursor: pointer }
+      .cv-explain p { max-width: 870px; margin-top: 10px; color: var(--muted) }
+      @media (max-width: 790px) {
+        .cv-layout { grid-template-columns: minmax(0,1fr) }
+        .cv-options { gap: 12px }
+        .topbar { gap: 14px }
+        .tabs { gap: 14px }
+      }
+      @media (max-width: 680px) {
+        .topbar { gap: 0 }
+        .tabs { justify-content: space-between; gap: 5px }
+        .tabs a { font-size: clamp(11.5px,3.38vw,14px); padding-inline: 0 }
+        #vision .kicker { font-size: 10px; letter-spacing: .07em }
+        #vision-title { font-size: clamp(22px,5.6vw,29px); overflow-wrap: anywhere }
+        .cv-options .scenario button { font-size: 13px }
+        .cv-measure { font-size: 14px }
+        .cv-layout .panel { padding: 18px }
+      }
       @media (prefers-reduced-motion: reduce) {
         * {
           transition: none !important;
@@ -782,17 +830,17 @@
   <body>
     <header>
       <div class="wrap topbar">
-        <a class="brand" href="#audit" aria-label="Axiom · обзор">
+        <a class="brand" href="#vision" aria-label="Axiom · ВКР">
           <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
             <path d="M1 33 16.95 5.7Q18 4 20 4h5.6L9 33Z" fill="var(--purple)" />
             <path d="m21 17.5 4.65-8L39 33h-9.2Z" fill="var(--accent)" />
             <path d="M13.5 33 20 21.8 26.5 33Z" fill="currentColor" />
           </svg>
-          Axiom<span>Демо</span></a
+          Axiom<span>ВКР</span></a
         >
         <nav class="tabs" aria-label="Разделы">
-          <a href="#audit">Поставки</a><a href="#practice">Разметка</a
-          ><a href="#method">Как это работает</a>
+          <a href="#vision">Эксперимент</a><a href="#audit">Поставки</a>
+          <a href="#practice">Разметка</a><a href="#method">Методика</a>
         </nav>
         <div class="tools">
           <button class="themer" type="button" aria-label="Светлая тема" title="Светлая тема">
@@ -828,8 +876,65 @@
     </header>
     <main class="wrap">
       <noscript>Для интерактивного примера включите JavaScript в браузере.</noscript>
-      <section id="audit" aria-labelledby="dashboard-title">
-        <div class="kicker">Контроль качества классификации</div>
+      <section id="vision" aria-labelledby="vision-title">
+        <div class="kicker">Выпускная квалификационная работа</div>
+        <h1 id="vision-title">Разработка системы обнаружения и локализации деградации моделей компьютерного зрения в условиях ограниченной доступности размеченных данных</h1>
+        <p class="subtitle">
+          Классификатор обработал 400 изображений из четырёх каналов. В одном канале сменился
+          источник снимков. Можно ли определить, где упала точность, если известна лишь часть
+          правильных ответов?
+        </p>
+        <div class="cv-layout">
+          <section class="panel cv-options" aria-labelledby="cv-setup">
+            <h2 id="cv-setup">Эксперимент на Office-31</h2>
+            <div>
+              <span class="cv-label" id="cv-model-label">Модель компьютерного зрения</span>
+              <div class="scenario" data-setting="model" role="group" aria-labelledby="cv-model-label">
+                <button data-value="resnet18">ResNet-18</button>
+                <button data-value="mobilenetv3">MobileNetV3</button>
+              </div>
+            </div>
+            <div>
+              <span class="cv-label" id="cv-source-label">Новый источник фотографий</span>
+              <div class="scenario" data-setting="source" role="group" aria-labelledby="cv-source-label">
+                <button data-value="dslr">DSLR</button>
+                <button data-value="webcam">Webcam</button>
+              </div>
+            </div>
+            <div>
+              <span class="cv-label" id="cv-budget-label">Доступно меток<b id="cv-share"></b></span>
+              <div class="scenario" data-setting="budget" role="group" aria-labelledby="cv-budget-label">
+                <button data-value="20">20</button>
+                <button data-value="40">40</button>
+                <button data-value="80">80</button>
+              </div>
+            </div>
+            <p class="cv-help">Уменьшите число меток и сравните, как часто каждый способ отбора выявляет проблемный канал.</p>
+          </section>
+          <section class="panel" aria-labelledby="cv-question">
+            <h2 id="cv-question">Как часто система находит нужный канал?</h2>
+            <div aria-live="polite" aria-atomic="true">
+              <div class="cv-graph" id="cv-graph"></div>
+              <p id="cv-interpretation"></p>
+              <p class="cv-help" style="margin-top: 9px" id="cv-cases"></p>
+            </div>
+          </section>
+        </div>
+        <details class="cv-explain">
+          <summary>Как устроен эксперимент и что означают числа</summary>
+          <p>Каждый из 40 повторов начинается с четырёх групп по 100 фотографий Amazon из набора Office-31. В одной группе фотографии заменяют снимками DSLR или Webcam. Система получает прогнозы классификатора по изображениям. Номер изменённой группы ей неизвестен.</p>
+          <p>Обнаружить деградацию означает подтвердить падение точности ниже порога. Локализовать её означает определить канал, в котором оно произошло. Порог равен эталонной точности модели за вычетом пяти процентных пунктов. Для ResNet-18 это 70,56%, для MobileNetV3 — 73,89%.</p>
+          <p>Стратегии сравниваются на одних и тех же партиях при одинаковом числе доступных меток. При распределении по риску больше проверок получают группы, в которых оценщик ошибок ожидает больше неверных прогнозов. При распределении по неуверенности используется уверенность самого классификатора.</p>
+          <p>Полная разметка нужна для оценки результата эксперимента. В знаменатель входят только повторы, где точность в изменённом канале действительно ниже порога. Пропуск означает, что подтвердить снижение не удалось. Фотографии могут повторяться между опытами.</p>
+          <p>Здесь показаны сохранённые результаты. Каналы смоделированы, правильные ответы взяты из датасета. Для другого набора изображений потребуется отдельная проверка.</p>
+        </details>
+        <div class="actions">
+          <a class="action primary" href="#audit">Прикладной пример с товарами →</a>
+          <a class="action" href="#method">Методика исследования</a>
+        </div>
+      </section>
+      <section hidden id="audit" aria-labelledby="dashboard-title">
+        <div class="kicker">Прикладной пример · avitoML</div>
         <h1 id="dashboard-title">Найдите сбой в поставке</h1>
         <p class="subtitle">
           У одного поставщика перепутались описания товаров. Измените масштаб сбоя и выберите группу,
@@ -1200,8 +1305,13 @@
       </script>
 
       <section hidden class="method" id="method" aria-labelledby="method-title">
-        <div class="kicker">Методика</div>
-        <h1 id="method-title">Как Axiom принимает решение</h1>
+        <div class="kicker">Методика исследования</div>
+        <h1 id="method-title">Как обнаружить и локализовать деградацию</h1>
+        <p class="subtitle">В центре работы вопрос о том, в какой части потока изображений точность модели опустилась ниже допустимого уровня. Проверить можно лишь ограниченное число ответов. Если этих меток мало, система оставляет вопрос открытым.</p>
+        <h2>Эксперимент с изображениями</h2>
+        <p><a href="#vision">На Office-31</a> сравниваются способы распределить доступную разметку между четырьмя каналами. Модели используют только изображения. Для каждого повтора можно проверить, удалось ли обнаружить падение точности именно в изменённом канале. Подробности расчёта доступны под графиком.</p>
+        <h2>Прикладной пример с товарами</h2>
+        <p><a href="#audit">В примере avitoML</a> модель использует и фото, и текст. Здесь меняются описания, а изображения остаются прежними. Этот опыт иллюстрирует проверку мультимодальной системы. Состояние визуальной модели по нему отдельно оценить нельзя.</p>
         <p class="subtitle">
           Система проверяет, насколько часто модель назначает товарам верные категории. Оператор сверяет
           выборку, а Axiom оценивает качество в каждой группе с учётом неопределённости.
@@ -1245,9 +1355,109 @@
     </main>
     <footer>
       <div class="wrap foot">
-        <span>Axiom · Интерактивное демо</span><a href="#method">Происхождение данных и ограничения</a>
+        <span>Axiom · Демонстрация ВКР</span><a href="#method">Происхождение данных и ограничения</a>
       </div>
     </footer>
+    <script id="vision-results" type="application/json">
+{
+  "mobilenetv3": {
+    "dslr": {
+      "20": {
+        "cases": 39,
+        "confidence": 3,
+        "equal": 1,
+        "random": 0,
+        "risk": 5
+      },
+      "40": {
+        "cases": 39,
+        "confidence": 5,
+        "equal": 1,
+        "random": 2,
+        "risk": 1
+      },
+      "80": {
+        "cases": 39,
+        "confidence": 13,
+        "equal": 6,
+        "random": 1,
+        "risk": 12
+      }
+    },
+    "webcam": {
+      "20": {
+        "cases": 40,
+        "confidence": 5,
+        "equal": 0,
+        "random": 0,
+        "risk": 0
+      },
+      "40": {
+        "cases": 40,
+        "confidence": 5,
+        "equal": 0,
+        "random": 3,
+        "risk": 7
+      },
+      "80": {
+        "cases": 40,
+        "confidence": 12,
+        "equal": 8,
+        "random": 3,
+        "risk": 14
+      }
+    }
+  },
+  "resnet18": {
+    "dslr": {
+      "20": {
+        "cases": 40,
+        "confidence": 4,
+        "equal": 3,
+        "random": 2,
+        "risk": 8
+      },
+      "40": {
+        "cases": 40,
+        "confidence": 17,
+        "equal": 9,
+        "random": 8,
+        "risk": 22
+      },
+      "80": {
+        "cases": 40,
+        "confidence": 29,
+        "equal": 21,
+        "random": 18,
+        "risk": 38
+      }
+    },
+    "webcam": {
+      "20": {
+        "cases": 40,
+        "confidence": 7,
+        "equal": 2,
+        "random": 0,
+        "risk": 4
+      },
+      "40": {
+        "cases": 40,
+        "confidence": 15,
+        "equal": 6,
+        "random": 7,
+        "risk": 18
+      },
+      "80": {
+        "cases": 40,
+        "confidence": 32,
+        "equal": 16,
+        "random": 19,
+        "risk": 32
+      }
+    }
+  }
+}
+    </script>
     <script id="scenarios" type="application/json">
 {
   "normal": {
@@ -1612,10 +1822,51 @@
           $('.themer').setAttribute('aria-label', label)
           $('.themer').title = label
         }
+        const vision = JSON.parse(document.querySelector('#vision-results').textContent)
+        const config = {model:'resnet18', source:'dslr', budget:'80'}
+        const strategies = [
+          ['risk', 'По риску ошибки'],
+          ['random', 'Случайный отбор'],
+          ['equal', 'Поровну по каналам'],
+          ['confidence', 'По неуверенности модели'],
+        ]
+        function showExperiment() {
+          const row = vision[config.model][config.source][config.budget]
+          const trials = row.cases
+          const graph = $('#cv-graph')
+          graph.replaceChildren()
+          for (const [key,label] of strategies) {
+            const n = row[key]
+            const bar = document.createElement('div')
+            bar.id='cv-'+key
+            bar.innerHTML = '<div class="cv-measure"><span></span><b></b></div><div class="cv-track" aria-hidden="true"><span></span></div>'
+            bar.querySelector('.cv-measure span').textContent = label
+            bar.querySelector('b').textContent = n + ' из ' + trials
+            bar.querySelector('.cv-track span').style.width = (n / trials * 100) + '%'
+            graph.append(bar)
+          }
+          $('#cv-share').textContent = config.budget + ' из 400 · ' + (Number(config.budget) / 4) + '%'
+          $('#cv-interpretation').textContent = 'При распределении проверок по риску система подтвердила снижение точности в нужном канале в ' + row.risk + ' из ' + trials + ' случаев. При случайном отборе — в ' + row.random + ' из ' + trials + '.'
+          $('#cv-cases').textContent = 'Считаем успешные локализации. ' + (trials === 40
+              ? 'Во всех 40 повторах точность в изменённом канале действительно упала ниже порога.'
+              : 'В одном из 40 повторов точность осталась в пределах нормы, поэтому в сравнении 39 случаев.')
+          for (const group of all('#vision [data-setting]')) {
+            for (const b of group.querySelectorAll('button')) {
+              b.setAttribute('aria-pressed',String(config[group.dataset.setting] === b.dataset.value))
+            }
+          }
+        }
+        for (const b of all('#vision [data-setting] button')) {
+          b.addEventListener('click',() => {
+            config[b.parentElement.dataset.setting] = b.dataset.value
+            showExperiment()
+          })
+        }
+        showExperiment()
         function navigate() {
-          const id = ['practice', 'method'].includes(location.hash.slice(1))
+          const id = ['audit', 'practice', 'method'].includes(location.hash.slice(1))
             ? location.hash.slice(1)
-            : 'audit'
+            : 'vision'
           all('main > section').forEach((s) => (s.hidden = s.id !== id))
           all('.tabs a').forEach((a) =>
             a.hash === '#' + id
@@ -1623,7 +1874,7 @@
               : a.removeAttribute('aria-current'),
           )
           const heading = $('#' + id + ' h1')
-          document.title = 'Axiom · ' + heading.textContent
+          document.title = id === 'vision' ? 'Axiom · Обнаружение и локализация деградации моделей компьютерного зрения' : 'Axiom · ' + heading.textContent
           if (location.hash) {
             heading.tabIndex = -1
             heading.focus({ preventScroll: true })
