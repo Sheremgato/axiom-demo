@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="Откройте интерактивный пример Axiom. Найдите сбой классификации товаров, проверьте решение по выборке и попробуйте слепую разметку."
+    />
+    <title>Axiom · Контроль качества классификации</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --paper: #0c0d13;
+        --card: #15161f;
+        --ink: #f2f3fb;
+        --muted: #a2a8bf;
+        --line: #2b2e3e;
+        --purple: #b0a0ff;
+        --tint: #25213e;
+        --green: #6cdbb7;
+        --red: #ff8b99;
+        --solid: #6242dd;
+        --amber: #f6c684;
+        --accent: #947cff;
+        --sub: #1c1e2a;
+        --shade: #251a28;
+        --band: #8f78ff24;
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+        --paper: #f5f6fa;
+        --card: white;
+        --ink: #151727;
+        --muted: #535e78;
+        --line: #dce0ec;
+        --purple: #5535c4;
+        --tint: #f0ecff;
+        --green: #007455;
+        --red: #b4223e;
+        --amber: #895106;
+        --accent: #6640d9;
+        --sub: #f0f2f7;
+        --shade: #fff0f1;
+        --band: #7052ff24;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        line-height: 1.1;
+        font-size: clamp(30px, 3.7vw, 44px);
+        font-weight: 650;
+        letter-spacing: -0.045em;
+      }
+      h2 {
+        font-size: 21px;
+        line-height: 1.25;
+        letter-spacing: -0.024em;
+      }
+      h3 {
+        font-size: 16px;
+        line-height: 1.4;
+      }
+      a {
+        color: var(--purple);
+        text-underline-offset: 4px;
+      }
+      button {
+        background: none;
+        border: 0;
+        color: inherit;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--purple);
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(1140px, 92%);
+        margin: auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar,
+      .tabs,
+      .brand,
+      .block-title,
+      .tools,
+      .row,
+      .kicker,
+      .actions,
+      .pill,
+      .themer,
+      .fact,
+      .legend,
+      .budget,
+      .foot,
+      .stage {
+        display: flex;
+        align-items: center;
+      }
+      .topbar {
+        gap: 42px;
+        min-height: 74px;
+      }
+      .brand {
+        gap: 9px;
+        color: var(--ink);
+        font-size: 24px;
+        text-decoration: none;
+        font-weight: 670;
+        letter-spacing: -1px;
+      }
+      .brand span {
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 2px 6px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-left: 2px;
+      }
+      .tabs {
+        gap: 30px;
+        align-self: stretch;
+      }
+      .tabs a {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 550;
+        color: var(--muted);
+        border-bottom: 2px solid transparent;
+        padding: 2px 1px 0;
+        white-space: nowrap;
+      }
+      .tabs a[aria-current='page'] {
+        color: var(--ink);
+        border-color: var(--accent);
+      }
+      .tabs a:hover,
+      .themer:hover {
+        color: var(--ink);
+      }
+      .tools {
+        margin-left: auto;
+        gap: 18px;
+        color: var(--muted);
+      }
+      .themer {
+        width: 38px;
+        height: 38px;
+        justify-content: center;
+        border-radius: 50%;
+      }
+      .themer:hover {
+        background: var(--card);
+      }
+      #moon,
+      [data-theme='light'] #sun {
+        display: none;
+      }
+      [data-theme='light'] #moon {
+        display: block;
+      }
+      main.wrap {
+        padding: 46px 0 38px;
+        min-height: calc(100vh - 161px);
+      }
+      .kicker {
+        gap: 9px;
+        color: var(--purple);
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      .kicker:before {
+        content: '';
+        height: 2px;
+        width: 20px;
+        background: var(--accent);
+      }
+      .subtitle {
+        color: var(--muted);
+        margin-top: 12px;
+        max-width: 635px;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .stage {
+        justify-content: space-between;
+        gap: 20px;
+        margin: 30px 0 18px;
+        flex-wrap: wrap;
+      }
+      .scenario {
+        border: 1px solid var(--line);
+        padding: 4px;
+        background: var(--card);
+        border-radius: 12px;
+        display: inline-flex;
+        gap: 3px;
+      }
+      .scenario button {
+        font-weight: 550;
+        padding: 9px 17px;
+        border-radius: 8px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .scenario button:hover {
+        color: var(--ink);
+      }
+      .scenario button[aria-pressed='true'] {
+        color: white;
+        background: var(--solid);
+      }
+      .budget {
+        gap: 9px;
+        color: var(--muted);
+        font-size: 14px;
+        flex-wrap: wrap;
+      }
+      .budget strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+        gap: 18px;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 19px;
+        padding: 26px;
+        min-width: 0;
+      }
+      .block-title,
+      .foot {
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .block-title small {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .legend {
+        gap: 17px;
+        flex-wrap: wrap;
+        margin: 10px 0 22px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        background: var(--band);
+        border-inline: 1px solid var(--purple);
+      }
+      .legend .line {
+        width: 20px;
+        height: 3px;
+        border-radius: 10px;
+        border: 0;
+        background: var(--muted);
+        position: relative;
+      }
+      .line:after {
+        content: '';
+        position: absolute;
+        top: -3px;
+        left: 6px;
+        background: var(--ink);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      #plots {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        gap: 4px;
+        margin: 0 -10px;
+      }
+      .row,
+      .scale {
+        display: grid;
+        padding: 14px 12px;
+        grid-template-columns: 87px minmax(0, 1fr) 78px;
+        gap: 13px;
+      }
+      .row {
+        border: 1px solid transparent;
+        width: 100%;
+        text-align: left;
+        border-radius: 11px;
+      }
+      .row:hover {
+        background: var(--sub);
+      }
+      .row[aria-pressed='true'] {
+        background: var(--tint);
+        border-color: var(--accent);
+      }
+      .row .tag {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .row .tag small {
+        display: block;
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .row .measure {
+        color: var(--tone);
+        font-weight: 650;
+        text-align: right;
+        font-size: 17px;
+        letter-spacing: -0.02em;
+      }
+      .ok {
+        --tone: var(--green);
+      }
+      .alert {
+        --tone: var(--red);
+      }
+      .uncertain {
+        --tone: var(--amber);
+      }
+      .plot {
+        background: linear-gradient(to right, var(--line) 1px, transparent 1px) left center / 25% 100%;
+        height: 44px;
+        position: relative;
+        border-right: 1px solid var(--line);
+      }
+      .plot:before {
+        content: '';
+        position: absolute;
+        background: var(--band);
+        top: 0;
+        bottom: 0;
+        left: var(--min);
+        width: var(--spread);
+        border-left: 1px dashed var(--purple);
+        border-right: 1px dashed var(--purple);
+      }
+      .plot:after {
+        content: '';
+        position: absolute;
+        height: 1px;
+        left: 0;
+        right: 0;
+        top: 50%;
+        background: var(--line);
+      }
+      .interval {
+        position: absolute;
+        background: var(--tone);
+        border-radius: 4px;
+        top: calc(50% - 3px);
+        height: 6px;
+        z-index: 1;
+        left: var(--low);
+        width: var(--range);
+      }
+      .point {
+        position: absolute;
+        top: 50%;
+        left: var(--value);
+        transform: translate(-50%, -50%);
+        z-index: 2;
+        background: var(--tone);
+        border: 2px solid var(--card);
+        border-radius: 50%;
+        width: 14px;
+        height: 14px;
+      }
+      .scale {
+        padding-block: 1px 14px;
+        margin: 0 -10px;
+      }
+      .scale div {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        grid-column: 2;
+        font-size: 11px;
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 12px;
+      }
+      .chart-end {
+        padding-top: 15px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: center;
+      }
+      .chart-end strong {
+        font-size: 21px;
+        letter-spacing: -0.03em;
+      }
+      .chart-end div span {
+        font-size: 13px;
+        display: block;
+        color: var(--muted);
+      }
+      .chart-end a {
+        font-size: 13px;
+      }
+      .detail {
+        display: flex;
+        flex-direction: column;
+      }
+      .detail-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .pill {
+        font-size: 12px;
+        line-height: 1.4;
+        font-weight: 650;
+        color: var(--tone);
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--tone) 11%, transparent);
+        padding: 5px 8px;
+      }
+      .metric {
+        font-size: 49px;
+        font-weight: 650;
+        letter-spacing: -0.055em;
+        line-height: 1.2;
+        margin: 18px 0 3px;
+      }
+      .metric-copy,
+      .explain,
+      .breakdown p,
+      .method p,
+      .extra {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .ci {
+        font-size: 14px;
+        margin-top: 5px;
+      }
+      #verdict {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        margin: 17px 0 5px;
+      }
+      .explain {
+        margin-bottom: 19px;
+      }
+      .action {
+        padding: 12px 15px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+        font-weight: 600;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 14px;
+        color: var(--ink);
+        line-height: 1.4;
+      }
+      .action:hover {
+        border-color: var(--accent);
+      }
+      .action.primary {
+        background: var(--solid);
+        border: 1px solid transparent;
+        color: white;
+      }
+      .primary:hover {
+        background: #5031c4;
+      }
+      #reveal {
+        margin-top: auto;
+      }
+      #actual {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: 15px;
+        font-size: 14px;
+      }
+      #actual p + p {
+        margin-top: 6px;
+      }
+      .breakdown {
+        margin-top: 18px;
+      }
+      .breakdown p {
+        margin-top: 7px;
+      }
+      .stack {
+        display: flex;
+        overflow: hidden;
+        gap: 3px;
+        border-radius: 5px;
+        height: 12px;
+        margin-top: 22px;
+      }
+      .stack i,
+      .parts i {
+        background: var(--muted);
+      }
+      .stack :nth-child(2),
+      .parts :nth-child(2) i {
+        background: var(--green);
+      }
+      .stack :nth-child(3),
+      .parts :nth-child(3) i {
+        background: var(--amber);
+      }
+      .parts {
+        display: flex;
+        gap: 14px 32px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .parts span {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        gap: 8px;
+      }
+      .parts i {
+        height: 9px;
+        width: 9px;
+        border-radius: 2px;
+      }
+      .actions {
+        margin-top: 22px;
+        gap: 11px;
+        flex-wrap: wrap;
+      }
+      .method {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .method h2 {
+        margin: 26px 0 6px;
+      }
+      .method p {
+        font-size: 16px;
+      }
+      .method .subtitle {
+        max-width: none;
+      }
+      .method .panel {
+        margin-top: 25px;
+      }
+      .method .panel h2 {
+        margin-top: 0;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+      }
+      .foot {
+        padding: 20px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .foot a {
+        color: inherit;
+      }
+      .foot a:hover {
+        color: var(--ink);
+      }
+      @media (max-width: 930px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .topbar {
+          gap: 24px;
+        }
+        .tabs {
+          gap: 19px;
+        }
+        .stage {
+          gap: 13px;
+        }
+        .panel {
+          padding: 21px;
+        }
+      }
+      @media (max-width: 680px) {
+        main.wrap {
+          padding-top: 28px;
+        }
+        .topbar {
+          gap: 0;
+          flex-wrap: wrap;
+          padding-top: 13px;
+        }
+        .tools {
+          margin-left: auto;
+        }
+        .brand {
+          font-size: 21px;
+        }
+        .tabs {
+          order: 3;
+          width: 100%;
+          gap: 25px;
+          min-height: 50px;
+          justify-content: flex-start;
+        }
+        .stage {
+          margin-top: 22px;
+        }
+        .scenario {
+          display: flex;
+          width: 100%;
+        }
+        .scenario button {
+          flex: 1;
+          padding-inline: 2px;
+          font-size: 13px;
+        }
+        .subtitle {
+          font-size: 15px;
+        }
+        .panel {
+          padding: 18px 16px;
+          border-radius: 15px;
+        }
+        .grid {
+          gap: 14px;
+        }
+        .row,
+        .scale {
+          grid-template-columns: 75px minmax(0, 1fr) 65px;
+          gap: 8px;
+          padding-inline: 8px;
+        }
+        .row .measure {
+          font-size: 14px;
+        }
+        .row .tag {
+          font-size: 13px;
+        }
+        .row .tag small {
+          font-size: 11px;
+        }
+        .legend {
+          font-size: 12px;
+          gap: 10px;
+          margin-bottom: 14px;
+        }
+        .metric {
+          font-size: 40px;
+        }
+        .chart-end {
+          flex-wrap: wrap;
+        }
+        .parts {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .actions .action {
+          flex: 1 1 100%;
+        }
+        .budget {
+          gap: 5px;
+          font-size: 13px;
+        }
+        .foot {
+          justify-content: flex-start;
+        }
+        .scale {
+          font-size: 10px;
+        }
+        .block-title small {
+          display: none;
+        }
+      }
+      @media (max-width: 390px) {
+        .tabs {
+          gap: 17px;
+        }
+        .tabs a {
+          font-size: 13px;
+        }
+        .row,
+        .scale {
+          grid-template-columns: 59px minmax(0, 1fr) 59px;
+          gap: 6px;
+        }
+        .row .tag {
+          font-size: 12px;
+        }
+        .row .tag small {
+          font-size: 10px;
+        }
+        .row .measure {
+          font-size: 13px;
+        }
+        .legend {
+          font-size: 11px;
+        }
+        .scenario button {
+          font-size: 12px;
+        }
+        .plot {
+          height: 36px;
+        }
+        .scale div {
+          font-size: 10px;
+        }
+        .topbar {
+          padding-top: 9px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap topbar">
+        <a class="brand" href="#audit" aria-label="Axiom · обзор">
+          <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M1 33 16.95 5.7Q18 4 20 4h5.6L9 33Z" fill="var(--purple)" />
+            <path d="m21 17.5 4.65-8L39 33h-9.2Z" fill="var(--accent)" />
+            <path d="M13.5 33 20 21.8 26.5 33Z" fill="currentColor" />
+          </svg>
+          Axiom<span>Демо</span></a
+        >
+        <nav class="tabs" aria-label="Разделы">
+          <a href="#audit">Поставки</a><a href="#practice">Разметка</a
+          ><a href="#method">Как это работает</a>
+        </nav>
+        <div class="tools">
+          <button class="themer" type="button" aria-label="Светлая тема" title="Светлая тема">
+            <svg
+              id="sun"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </svg>
+            <svg
+              id="moon"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Для интерактивного примера включите JavaScript в браузере.</noscript>
+      <section id="audit" aria-labelledby="dashboard-title">
+        <div class="kicker">Контроль качества классификации</div>
+        <h1 id="dashboard-title">Найдите сбой в поставке</h1>
+        <p class="subtitle">
+          У одного поставщика перепутались описания товаров. Измените масштаб сбоя и выберите группу,
+          чтобы узнать, можно ли доверять прогнозам модели.
+        </p>
+        <div class="stage">
+          <div class="scenario" role="group" aria-label="Подмена описаний в группе B">
+            <button data-mode="normal">Без сбоя</button><button data-mode="partial">Частичный</button
+            ><button data-mode="shift">Полный</button>
+          </div>
+          <div class="budget">
+            <strong>4 047 товаров</strong> · 3 группы · <strong>810</strong> проверок
+          </div>
+        </div>
+        <div class="grid">
+          <section class="panel" aria-labelledby="groupheading">
+            <div class="block-title">
+              <h2 id="groupheading">Точность по группам</h2>
+              <small>Данные avitoML</small>
+            </div>
+            <div class="legend">
+              <span><i class="line"></i>Оценка и интервал</span
+              ><span><i></i><span id="standard"></span></span>
+            </div>
+            <div id="plots" role="group" aria-label="Выберите поставщика"></div>
+            <div class="scale" aria-hidden="true">
+              <div><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+            </div>
+            <div class="chart-end">
+              <div><span>Оценка по каталогу</span><strong id="weighted"></strong></div>
+              <a href="#method">Как читать график?</a>
+            </div>
+            <p class="hint" id="scenario-note"></p>
+          </section>
+          <section class="panel detail" aria-live="polite" aria-atomic="true">
+            <div class="detail-head">
+              <h2 id="selected"></h2>
+              <span id="status" class="pill"></span>
+            </div>
+            <div class="metric" id="accuracy"></div>
+            <p class="metric-copy" id="sample"></p>
+            <p class="ci" id="interval"></p>
+            <h3 id="verdict"></h3>
+            <p class="explain" id="advice"></p>
+            <button class="action primary" id="reveal" aria-expanded="false" aria-controls="actual">
+              Раскрыть полный ключ
+            </button>
+            <div id="actual" hidden></div>
+          </section>
+        </div>
+        <section class="panel breakdown" hidden id="recovery" aria-labelledby="next">
+          <h2 id="next"></h2>
+          <p id="remedy"></p>
+          <div class="stack" aria-hidden="true"></div>
+          <div class="parts"></div>
+          <p id="conditions"></p>
+        </section>
+        <div class="actions">
+          <a class="action" href="#practice">Попробовать разметку <span aria-hidden="true">→</span></a
+          ><button class="action" id="export">Скачать отчёт CSV</button>
+        </div>
+      </section>
+      <section id="practice" hidden aria-labelledby="practice-title">
+        <h1 id="practice-title">Слепая разметка</h1>
+        <p class="pr-lead">
+          Выберите категорию для каждого товара. Сравните свои ответы с прогнозами модели после
+          завершения проверки.
+        </p>
+        <div class="pr-panel">
+          <div id="pr-work">
+            <div class="pr-top">
+              <span id="pr-position"></span><span id="pr-count" role="status"></span>
+            </div>
+            <div id="pr-track"></div>
+            <h2 id="pr-name" tabindex="-1"></h2>
+            <p id="pr-info"></p>
+            <div id="pr-choices"></div>
+            <p class="pr-tip">Клавиши 1–4 для выбора категории, ← и → для перехода между товарами.</p>
+            <div class="pr-nav">
+              <button type="button" id="pr-back">Назад</button>
+              <button type="button" id="pr-next" class="pr-main">Далее</button>
+            </div>
+          </div>
+          <div id="pr-report" hidden>
+            <h2 id="pr-score" tabindex="-1"></h2>
+            <p id="pr-summary"></p>
+            <ul id="pr-diffs"></ul>
+            <button type="button" class="pr-main" id="pr-reset">Пройти ещё раз</button>
+          </div>
+        </div>
+        <p class="pr-foot">
+          Товары вымышлены, прогнозы заданы заранее. Совпадения в этом упражнении не позволяют судить о
+          точности модели. Ответы хранятся только до перезагрузки страницы.
+        </p>
+      </section>
+      <style>
+        #practice {
+          max-width: 800px;
+          margin-inline: auto;
+          color: var(--ink);
+          overflow-wrap: anywhere;
+        }
+        #practice .pr-lead,
+        #practice #pr-info,
+        #practice #pr-summary {
+          color: var(--muted);
+          line-height: 1.55;
+          margin: 8px 0 24px;
+        }
+        #practice .pr-panel {
+          padding: clamp(16px, 4vw, 36px);
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: 20px;
+        }
+        #practice h2 {
+          margin: 0;
+          font-size: clamp(21px, 3vw, 29px);
+          letter-spacing: -0.03em;
+          line-height: 1.22;
+        }
+        #practice .pr-top,
+        #practice .pr-nav {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 10px;
+          justify-content: space-between;
+        }
+        #practice .pr-top {
+          font-size: 14px;
+          color: var(--muted);
+        }
+        #practice #pr-position {
+          color: var(--purple);
+          font-weight: 600;
+        }
+        #practice #pr-track {
+          display: flex;
+          gap: 5px;
+          margin: 14px 0 32px;
+        }
+        #practice #pr-track span {
+          height: 5px;
+          flex: 1;
+          background: var(--line);
+          border-radius: 5px;
+        }
+        #practice #pr-track span.done {
+          background: var(--purple);
+        }
+        #practice #pr-choices {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+          gap: 10px;
+        }
+        #practice button {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 46px;
+          padding: 10px 16px;
+          color: inherit;
+          background: transparent;
+          border: 1px solid var(--line);
+          border-radius: 12px;
+          cursor: pointer;
+        }
+        #practice button:disabled {
+          opacity: 0.52;
+          cursor: default;
+        }
+        #practice button:enabled:hover {
+          border-color: var(--purple);
+        }
+        #practice #pr-choices button {
+          gap: 12px;
+          justify-content: start;
+          text-align: left;
+        }
+        #practice #pr-choices button::before {
+          content: attr(data-key);
+          background: var(--paper);
+          color: var(--muted);
+          padding: 5px 9px;
+          border-radius: 6px;
+          font-size: 14px;
+        }
+        #practice button[aria-pressed='true'] {
+          background: var(--tint);
+          border-color: var(--purple);
+          color: var(--purple);
+        }
+        #practice button[aria-pressed='true']::after {
+          content: '✓';
+          margin-left: auto;
+        }
+        #practice .pr-main {
+          background: var(--solid);
+          color: #fff;
+          border-color: transparent;
+        }
+        #practice .pr-tip,
+        #practice .pr-foot {
+          margin: 16px 0 24px;
+          color: var(--muted);
+          font-size: 14px;
+          line-height: 1.55;
+        }
+        #practice .pr-nav {
+          padding-top: 20px;
+          border-top: 1px solid var(--line);
+        }
+        #practice #pr-diffs {
+          list-style: none;
+          padding: 0;
+          margin: 0 0 26px;
+        }
+        #practice #pr-diffs li {
+          border-top: 1px solid var(--line);
+          padding: 15px 0;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px 20px;
+          line-height: 1.45;
+        }
+        #practice #pr-diffs b {
+          width: 100%;
+          font-weight: 600;
+        }
+        #practice #pr-diffs span {
+          color: var(--muted);
+          font-size: 14px;
+        }
+        @media (max-width: 550px) {
+          #practice .pr-tip {
+            display: none;
+          }
+          #practice .pr-nav {
+            margin-top: 20px;
+          }
+        }
+      </style>
+      <script>
+        ;(() => {
+          const box = document.getElementById('practice')
+          const part = (name) => box.querySelector('#pr-' + name)
+          const categories = ['Электроника', 'Обувь', 'Книги', 'Посуда']
+          const products = [
+            [
+              'Беспроводные наушники',
+              'Внутриканальная модель с шумоподавлением и зарядным футляром.',
+              0,
+            ],
+            [
+              '«Кофе дома»',
+              'Иллюстрированное издание о способах заваривания. Твёрдая обложка, 184 страницы.',
+              3,
+            ],
+            [
+              'Кроссовки для бега',
+              'Лёгкая пара с сетчатым верхом и амортизацией в пятке, размер 42.',
+              1,
+            ],
+            ['Набор пиал', 'Четыре керамические чаши по 300 мл. Можно мыть в посудомоечной машине.', 3],
+            [
+              'Электронная книга',
+              'Устройство для чтения с экраном 7 дюймов, подсветкой и памятью 16 ГБ.',
+              2,
+            ],
+            ['Атлас звёздного неба', 'Печатный справочник с картами созвездий, 96 страниц.', 2],
+          ]
+          const total = products.length
+          const answers = new Array(total).fill(null)
+          let index = 0
+          const options = categories.map((name, n) => {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.textContent = name
+            button.dataset.key = n + 1
+            button.onclick = () => choose(n)
+            part('choices').append(button)
+            return button
+          })
+          const marks = products.map(() => {
+            const mark = document.createElement('span')
+            part('track').append(mark)
+            return mark
+          })
+          function show() {
+            part('position').textContent = 'Товар ' + (index + 1) + ' из ' + total
+            part('count').textContent =
+              'Размечено ' + answers.filter((a) => a !== null).length + ' из ' + total
+            marks.forEach((mark, i) => mark.classList.toggle('done', answers[i] !== null))
+            part('name').textContent = products[index][0]
+            part('info').textContent = products[index][1]
+            options.forEach((button, i) =>
+              button.setAttribute('aria-pressed', String(answers[index] === i)),
+            )
+            part('back').disabled = !index
+            part('next').textContent = index === total - 1 ? 'Завершить' : 'Далее'
+            part('next').disabled = answers[index] === null
+          }
+          function choose(value) {
+            answers[index] = value
+            show()
+          }
+          function move(step) {
+            index += step
+            show()
+            part('name').focus()
+          }
+          function finish() {
+            const list = part('diffs')
+            list.replaceChildren()
+            products.forEach(([name, , guess], i) => {
+              if (answers[i] === guess) return
+              const item = document.createElement('li')
+              item.innerHTML =
+                '<b>' +
+                name +
+                '</b><span>Ваш ответ — ' +
+                categories[answers[i]] +
+                '</span><span>Прогноз — ' +
+                categories[guess] +
+                '</span>'
+              list.append(item)
+            })
+            const count = list.childElementCount
+            part('score').textContent = 'Совпадений ' + (total - count) + ' из ' + total
+            part('summary').textContent = count
+              ? 'Эти карточки требуют сверки. Расхождение может быть вызвано и ошибкой разметки.'
+              : 'Все ответы совпали с прогнозами.'
+            part('work').hidden = true
+            part('report').hidden = false
+            part('score').focus()
+          }
+          part('back').onclick = () => move(-1)
+          part('next').onclick = () => (index === total - 1 ? finish() : move(1))
+          part('reset').onclick = () => {
+            answers.fill(null)
+            part('work').hidden = false
+            part('report').hidden = true
+            move(-index)
+          }
+          document.addEventListener('keydown', (e) => {
+            if (
+              box.hidden ||
+              part('work').hidden ||
+              e.altKey ||
+              e.metaKey ||
+              e.ctrlKey ||
+              e.shiftKey ||
+              e.defaultPrevented ||
+              e.repeat
+            )
+              return
+            if (!box.contains(e.target) && e.target !== document.body) return
+            if (/^[1-4]$/.test(e.key)) options[Number(e.key) - 1].click()
+            else if (e.key === 'ArrowLeft') part('back').click()
+            else if (e.key === 'ArrowRight' && index < total - 1) part('next').click()
+            else if (e.key === 'ArrowRight' && index === total - 1) part('next').focus()
+            else return
+            e.preventDefault()
+          })
+          show()
+        })()
+      </script>
+
+      <section hidden class="method" id="method" aria-labelledby="method-title">
+        <div class="kicker">Методика</div>
+        <h1 id="method-title">Как Axiom принимает решение</h1>
+        <p class="subtitle">
+          Система проверяет, насколько часто модель назначает товарам верные категории. Оператор сверяет
+          выборку, а Axiom оценивает качество в каждой группе с учётом неопределённости.
+        </p>
+        <h2>1. Создайте сбой</h2>
+        <p>
+          В разделе «Поставки» выберите масштаб подмены описаний у поставщика B. Для каждого сценария
+          заранее рассчитана своя выборка из 810 товаров. У других поставщиков данные остаются прежними,
+          а оценки могут меняться из-за состава выборки.
+        </p>
+        <h2>2. Сравните интервалы</h2>
+        <p>
+          Точка показывает долю верных прогнозов в выборке, линия — доверительный интервал для всей
+          группы. Фиолетовая полоса обозначает диапазон норматива, рассчитанного по независимой
+          проверочной части с учётом допустимого снижения. Если весь интервал ниже полосы, качество
+          упало. При пересечении вывод остаётся открытым.
+        </p>
+        <h2>3. Проверьте вывод</h2>
+        <p>
+          Нажмите «Раскрыть полный ключ» и сравните оценку с точностью на всех товарах. В проблемной
+          группе Axiom отдельно проверяет резервный прогноз по фотографии. Только часть товаров проходит
+          автоматический контроль. Остальные требуют дополнительной проверки или ручного решения.
+        </p>
+        <div class="panel">
+          <h2>Что входит в демонстрацию</h2>
+          <p>
+            Перед вами сохранённые результаты исследования на 4 047 объявлениях avitoML. Группы
+            поставщиков и подмена описаний смоделированы. Упражнение по разметке использует отдельные
+            вымышленные товары. Данные не отправляются на сервер.
+          </p>
+          <p style="margin-top: 12px">
+            Полная версия Axiom работает на компьютере. Она принимает собственные CSV и фотографии,
+            обучает модели, ведёт историю проверок и сверяет разрешения на выпуск.
+          </p>
+        </div>
+        <div class="actions">
+          <a class="action primary" href="#audit">К поставкам</a
+          ><a class="action" href="#practice">Попробовать разметку</a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <span>Axiom · Интерактивное демо</span><a href="#method">Происхождение данных и ограничения</a>
+      </div>
+    </footer>
+    <script id="scenarios" type="application/json">
+{
+  "normal": {
+    "size": 4047,
+    "budget": 810,
+    "correct": 3651,
+    "threshold": {
+      "value": 0.8593601895734597,
+      "lower": 0.8354632840464552,
+      "upper": 0.8799826809937168
+    },
+    "groups": [
+      {
+        "group": "A",
+        "size": 1349,
+        "quota": 271,
+        "sample_correct": 242,
+        "correct": 1210,
+        "lower": 0.843587842846553,
+        "upper": 0.9303187546330616,
+        "status": "uncertain"
+      },
+      {
+        "group": "B",
+        "size": 1349,
+        "quota": 271,
+        "sample_correct": 253,
+        "correct": 1206,
+        "lower": 0.8917716827279466,
+        "upper": 0.9621942179392142,
+        "status": "ok"
+      },
+      {
+        "group": "C",
+        "size": 1349,
+        "quota": 268,
+        "sample_correct": 241,
+        "correct": 1235,
+        "lower": 0.8502594514455152,
+        "upper": 0.9355077835433655,
+        "status": "uncertain"
+      }
+    ],
+    "recovery": {
+      "size": 0,
+      "threshold": null
+    }
+  },
+  "partial": {
+    "size": 4047,
+    "budget": 810,
+    "correct": 3167,
+    "threshold": {
+      "value": 0.8593601895734597,
+      "lower": 0.8354632840464552,
+      "upper": 0.8799826809937168
+    },
+    "groups": [
+      {
+        "group": "A",
+        "size": 1349,
+        "quota": 258,
+        "sample_correct": 231,
+        "correct": 1210,
+        "lower": 0.8443291326908822,
+        "upper": 0.933283914010378,
+        "status": "uncertain"
+      },
+      {
+        "group": "B",
+        "size": 1349,
+        "quota": 297,
+        "sample_correct": 167,
+        "correct": 722,
+        "lower": 0.4966641957005189,
+        "upper": 0.625648628613788,
+        "status": "alert"
+      },
+      {
+        "group": "C",
+        "size": 1349,
+        "quota": 255,
+        "sample_correct": 232,
+        "correct": 1235,
+        "lower": 0.8613787991104522,
+        "upper": 0.9451445515196442,
+        "status": "uncertain"
+      }
+    ],
+    "recovery": {
+      "size": 1052,
+      "threshold": 0.8799826809937168,
+      "main": {
+        "groups": [
+          {
+            "group": "B",
+            "size": 1052,
+            "quota": 211,
+            "automatic": 399,
+            "manual": 442,
+            "correct": 384,
+            "lower": 0.8847117794486216,
+            "source": "vector"
+          }
+        ]
+      }
+    }
+  },
+  "shift": {
+    "size": 4047,
+    "budget": 810,
+    "correct": 2663,
+    "threshold": {
+      "value": 0.8593601895734597,
+      "lower": 0.8354632840464552,
+      "upper": 0.8799826809937168
+    },
+    "groups": [
+      {
+        "group": "A",
+        "size": 1349,
+        "quota": 247,
+        "sample_correct": 222,
+        "correct": 1210,
+        "lower": 0.8472942920681986,
+        "upper": 0.9369903632320237,
+        "status": "uncertain"
+      },
+      {
+        "group": "B",
+        "size": 1349,
+        "quota": 319,
+        "sample_correct": 53,
+        "correct": 218,
+        "lower": 0.12379540400296515,
+        "upper": 0.21645663454410674,
+        "status": "alert"
+      },
+      {
+        "group": "C",
+        "size": 1349,
+        "quota": 244,
+        "sample_correct": 222,
+        "correct": 1235,
+        "lower": 0.859896219421794,
+        "upper": 0.9458858413639734,
+        "status": "uncertain"
+      }
+    ],
+    "recovery": {
+      "size": 1030,
+      "threshold": 0.8799826809937168,
+      "main": {
+        "groups": [
+          {
+            "group": "B",
+            "size": 1030,
+            "quota": 206,
+            "automatic": 404,
+            "manual": 420,
+            "correct": 387,
+            "lower": 0.8935643564356436,
+            "source": "vector"
+          }
+        ]
+      }
+    }
+  }
+}
+    </script>
+    <script>
+      ;(() => {
+        const reports = JSON.parse(document.getElementById('scenarios').textContent)
+        const $ = (s) => document.querySelector(s)
+        const all = (s) => [...document.querySelectorAll(s)]
+        const caption = { normal: 'Без сбоя', partial: 'Частичный сбой', shift: 'Полный сбой' }
+        const descriptions = {
+          normal:
+            'Описания и фотографии соответствуют друг другу. Сравните выводы для групп с близкими оценками.',
+          partial:
+            'У части товаров группы B описание взято из другой карточки. Сравните с режимом «Без сбоя».',
+          shift: 'В группе B подменены все описания. Фотографии остались прежними.',
+        }
+        const messages = {
+          ok: [
+            'Норма подтверждена',
+            'Продолжайте наблюдение',
+            'Нижняя граница оценки выше диапазона норматива. Следующую поставку нужно проверить отдельно.',
+          ],
+          uncertain: [
+            'Мало данных',
+            'Нужны дополнительные ответы',
+            'Интервал пересекает полосу норматива. Чтобы сделать вывод, запланируйте дополнительный контроль.',
+          ],
+          alert: [
+            'Ниже нормы',
+            'Приостановите автообработку',
+            'Даже верхняя граница оценки ниже норматива. Сверьте описания с фотографиями и проверьте резервный прогноз.',
+          ],
+        }
+        const n = (v) => v.toLocaleString('ru-RU')
+        const pct = (v) => (100 * v).toFixed(2).replace('.', ',') + '%'
+        const ratio = (v) => 100 * v + '%'
+        let mode = 'partial',
+          group = 'B',
+          open = false
+        const plots = $('#plots')
+        const rows = reports.normal.groups.map(({ group: id }) => {
+          const row = document.createElement('button')
+          row.innerHTML =
+            '<span class="tag">Группа ' +
+            id +
+            '<small></small></span><span aria-hidden="true" class="plot"><i class="interval"></i><i class="point"></i></span><span class="measure"></span>'
+          row.onclick = () => {
+            group = id
+            open = false
+            draw()
+          }
+          plots.append(row)
+          return row
+        })
+        function draw() {
+          const report = reports[mode]
+          const { threshold, groups, size, budget } = report
+          const selected = groups.find((g) => g.group === group)
+          const r = report.recovery.main?.groups.find((g) => g.group === group)
+          all('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode))
+          $('#standard').textContent = 'Норматив ' + pct(threshold.value)
+          $('#scenario-note').textContent = descriptions[mode]
+          plots.style.setProperty('--min', ratio(threshold.lower))
+          plots.style.setProperty('--spread', ratio(threshold.upper - threshold.lower))
+          $('#weighted').textContent = pct(
+            groups.reduce((sum, g) => sum + (g.size * g.sample_correct) / g.quota, 0) / size,
+          )
+          rows.forEach((row, i) => {
+            const g = groups[i],
+              estimate = g.sample_correct / g.quota
+            row.className = 'row ' + g.status
+            row.setAttribute('aria-pressed', g.group === group)
+            row.setAttribute(
+              'aria-label',
+              'Группа ' +
+                g.group +
+                ', ' +
+                pct(estimate) +
+                ', ' +
+                messages[g.status][0] +
+                ', проверено ' +
+                g.quota,
+            )
+            row.style.setProperty('--low', ratio(g.lower))
+            row.style.setProperty('--range', ratio(g.upper - g.lower))
+            row.style.setProperty('--value', ratio(estimate))
+            row.querySelector('small').textContent = g.quota + ' из ' + n(g.size)
+            row.querySelector('.measure').textContent = pct(estimate)
+          })
+          const [label, title, detail] = messages[selected.status]
+          $('#selected').textContent = 'Группа ' + group
+          $('#status').className = 'pill ' + selected.status
+          $('#status').textContent = label
+          $('#accuracy').textContent = pct(selected.sample_correct / selected.quota)
+          $('#sample').textContent =
+            'Верных прогнозов в выборке · ' + selected.sample_correct + ' из ' + selected.quota
+          $('#interval').textContent = 'Интервал ' + pct(selected.lower) + ' — ' + pct(selected.upper)
+          $('#verdict').textContent = title
+          $('#advice').textContent = detail
+          $('#reveal').setAttribute('aria-expanded', open)
+          $('#reveal').textContent = open ? 'Скрыть полный ключ' : 'Раскрыть полный ключ'
+          const truth = $('#actual')
+          truth.hidden = !open
+          truth.replaceChildren()
+          if (open) {
+            for (const [target, count, total] of [
+              ['Группа ' + group, selected.correct, selected.size],
+              ['Весь каталог', report.correct, report.size],
+              ...(r ? [['Допуск по фото', r.correct, r.automatic]] : []),
+            ]) {
+              const p = document.createElement('p')
+              p.textContent =
+                target + ' · ' + n(count) + ' из ' + n(total) + ' (' + pct(count / total) + ')'
+              truth.append(p)
+            }
+          }
+          $('#recovery').hidden = !r
+          if (r) {
+            $('#next').textContent = 'Что делать с оставшимися товарами группы ' + group + '?'
+            $('#remedy').textContent =
+              'После первой проверки осталось ' +
+              n(r.size) +
+              ' карточек. Axiom проверил, где можно использовать только фотографию.'
+            const counts = [r.quota, r.automatic, r.manual]
+            $('.stack').innerHTML = counts.map((c) => '<i style="flex:' + c + '"></i>').join('')
+            $('.parts').innerHTML = ['Вторая проверка', 'Допущено автоматически', 'Осталось оператору']
+              .map((t, i) => '<span><i></i>' + t + ' <b>' + n(counts[i]) + '</b></span>')
+              .join('')
+            $('#conditions').textContent =
+              'Нижняя граница точности резервного прогноза ' +
+              pct(r.lower) +
+              ' при требовании ' +
+              pct(report.recovery.threshold) +
+              '.'
+          }
+        }
+        all('[data-mode]').forEach(
+          (b) =>
+            (b.onclick = () => {
+              mode = b.dataset.mode
+              group = 'B'
+              open = false
+              draw()
+            }),
+        )
+        $('#reveal').onclick = () => {
+          open = !open
+          draw()
+        }
+        $('#export').onclick = () => {
+          const report = reports[mode]
+          const rows = [
+            [
+              'Учебный сценарий',
+              'Группа',
+              'Товаров',
+              'Проверено',
+              'Верно в выборке',
+              'Оценка',
+              'Нижняя граница',
+              'Верхняя граница',
+              'Решение',
+              ...(open ? ['Верно по полному ключу'] : []),
+            ],
+          ]
+          for (const g of report.groups)
+            rows.push([
+              caption[mode],
+              g.group,
+              g.size,
+              g.quota,
+              g.sample_correct,
+              pct(g.sample_correct / g.quota),
+              pct(g.lower),
+              pct(g.upper),
+              messages[g.status][0],
+              ...(open ? [g.correct] : []),
+            ])
+          const csv = rows
+            .map((row) => row.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(','))
+            .join('\r\n')
+          const link = document.createElement('a')
+          link.href = URL.createObjectURL(
+            new Blob(['\uFEFF' + csv + '\r\n'], { type: 'text/csv;charset=utf-8' }),
+          )
+          link.download = 'axiom-demo-' + mode + '.csv'
+          link.click()
+          setTimeout(() => URL.revokeObjectURL(link.href), 2000)
+        }
+        $('.themer').onclick = () => {
+          const html = document.documentElement
+          const dark = html.dataset.theme === 'light'
+          html.dataset.theme = dark ? 'dark' : 'light'
+          const label = dark ? 'Светлая тема' : 'Тёмная тема'
+          $('.themer').setAttribute('aria-label', label)
+          $('.themer').title = label
+        }
+        function navigate() {
+          const id = ['practice', 'method'].includes(location.hash.slice(1))
+            ? location.hash.slice(1)
+            : 'audit'
+          all('main > section').forEach((s) => (s.hidden = s.id !== id))
+          all('.tabs a').forEach((a) =>
+            a.hash === '#' + id
+              ? a.setAttribute('aria-current', 'page')
+              : a.removeAttribute('aria-current'),
+          )
+          const heading = $('#' + id + ' h1')
+          document.title = 'Axiom · ' + heading.textContent
+          if (location.hash) {
+            heading.tabIndex = -1
+            heading.focus({ preventScroll: true })
+            window.scrollTo(0, 0)
+          }
+        }
+        window.addEventListener('hashchange', navigate)
+        draw()
+        navigate()
+      })()
+    </script>
+  </body>
+</html>
